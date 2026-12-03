@@ -4,7 +4,7 @@ A fast, secure website with no build step: plain HTML, CSS and JavaScript in `pu
 
 ```
 public/
-  index.html      home page: services, packages, process, FAQ, contact form
+  index.html      home page: services, packages, process, FAQ, contact forms
   privacy.html    POPIA privacy notice for the contact  form
   thanks.html     shown if someone sends the form with JavaScript switched off
   404.html        "page not found"
