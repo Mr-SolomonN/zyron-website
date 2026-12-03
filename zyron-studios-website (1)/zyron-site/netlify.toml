@@ -1,0 +1,4 @@
+# Netlify settings. No build step: the site is plain HTML, CSS and JS in /public.
+# Security headers live in public/_headers so they also apply to drag-and-drop deploys.
+[build]
+  publish = "public"
