@@ -4,8 +4,8 @@ A fast, secure website with no build step: plain HTML, CSS and JavaScript in `pu
 
 ```
 public/
-  index.html      home page: services, packages, process, FAQ, contact forms
-  privacy.html    POPIA privacy notice for the contact  form
+  index.html      home page: services, packages, process, FAQ, contact form
+  privacy.html    POPIA privacy notice for the contact form
   thanks.html     shown if someone sends the form with JavaScript switched off
   404.html        "page not found"
   _headers        security headers (Netlify reads this; visitors never see it)
@@ -35,7 +35,8 @@ netlify.toml      tells Netlify to publish the public/ folder
 
 These are placeholders or sensible defaults. Change anything that isn't true for you:
 
-- **Services and package contents** in `index.html` (search for `class="svc"` and `class="packs"`).
+- **Services** in `index.html` (search for `class="svc"`).
+- **Package builder prices** (optional): every option in the "Build your package" section has `data-price=""`. Put a starting price in rands, for example `data-price="1500"`. When every ticked item has a price, the summary shows "Once-off from" and "Monthly from" totals. Leave them empty to show "we'll send you a clear price" instead. `data-presets` controls which items the Starter, Launch and Grow buttons tick.
 - **Budget ranges** in the form (search for `f-budget`).
 - **FAQ answers.** File ownership and update terms should match your contracts.
 - **Privacy notice** (`privacy.html`): the 12-month retention period, and how people reach you. Add your email address and your Information Officer's name if you have them. Under POPIA, the Information Officer is the business owner by default, and you need to register them with the Information Regulator. This notice is a starting point, not legal advice.

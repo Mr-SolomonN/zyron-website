@@ -10,16 +10,68 @@
   const submit = $('#f-submit');
   const pkgSelect = $('#f-package');
 
-  // "Get a quote" buttons: pick the package and jump to the form
-  for (const b of document.querySelectorAll('[data-package]')) {
+  // ---- Package builder: tick items, the quote request writes itself ----
+  const opts = [...document.querySelectorAll('.opts input[type=checkbox]')];
+  const presetBtns = [...document.querySelectorAll('[data-preset]')];
+  const sumList = $('#sum-list'), sumCount = $('#sum-count'), sumTotal = $('#sum-total');
+  const sumOnce = $('#sum-once'), sumMonth = $('#sum-month'), sumGo = $('#sum-go');
+  const items = $('#f-items');
+  const rand = new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 });
+  let preset = '';
+
+  const picked = () => opts.filter((o) => o.checked);
+  const priceOf = (o) => { const n = Number(o.dataset.price); return Number.isFinite(n) && n > 0 ? n : 0; };
+
+  const renderSummary = () => {
+    if (!sumList) return;
+    const p = picked();
+    sumList.replaceChildren(...p.map((o) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span'); name.textContent = o.value;
+      const kind = document.createElement('small'); kind.textContent = o.dataset.monthly ? 'monthly' : 'once-off';
+      li.append(name, kind);
+      return li;
+    }));
+    sumCount.textContent = p.length ? `${p.length} item${p.length === 1 ? '' : 's'}${preset ? `, based on ${preset}` : ''}` : 'Nothing picked yet';
+    const once = p.filter((o) => !o.dataset.monthly).reduce((t, o) => t + priceOf(o), 0);
+    const month = p.filter((o) => o.dataset.monthly).reduce((t, o) => t + priceOf(o), 0);
+    const priced = p.length && p.every((o) => priceOf(o) > 0);
+    sumTotal.classList.toggle('hidden', !priced);
+    if (priced) {
+      sumOnce.textContent = rand.format(once);
+      sumMonth.textContent = rand.format(month);
+      sumOnce.parentElement.classList.toggle('hidden', !once);
+      sumMonth.parentElement.classList.toggle('hidden', !month);
+    }
+    sumGo.disabled = !p.length;
+  };
+
+  for (const o of opts) o.addEventListener('change', () => { renderSummary(); });
+  for (const b of presetBtns) {
     b.addEventListener('click', () => {
-      if (pkgSelect) pkgSelect.value = b.dataset.package;
-      const contact = $('#contact');
-      if (contact) contact.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      const first = $('#f-name');
-      if (first) setTimeout(() => first.focus({ preventScroll: true }), 450);
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      preset = on ? b.dataset.preset : '';
+      for (const x of presetBtns) x.setAttribute('aria-pressed', String(on && x === b));
+      for (const o of opts) o.checked = on && (o.dataset.presets || '').split(' ').includes(preset);
+      renderSummary();
     });
   }
+
+  if (sumGo) sumGo.addEventListener('click', () => {
+    const p = picked();
+    if (!p.length) return;
+    if (pkgSelect) pkgSelect.value = preset;
+    if (items) items.value = p.map((o) => o.value + (o.dataset.monthly ? ' (monthly)' : '')).join('; ');
+    const needs = new Set(p.map((o) => o.dataset.need));
+    for (const c of document.querySelectorAll('input[name="needs"]')) c.checked = needs.has(c.value);
+    const msg = $('#f-msg');
+    if (msg && !msg.value.trim()) msg.value = 'I\'d like a quote for: ' + p.map((o) => o.value).join(', ') + '.\n\nAbout my business: ';
+    const contact = $('#contact');
+    if (contact) contact.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const first = $('#f-name');
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 450);
+  });
+  renderSummary();
 
   if (form) {
     const fields = [
